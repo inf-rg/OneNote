@@ -29,6 +29,8 @@ Adressen wie `#m3-1` führen direkt zu Modul 3, Schritt 1.
 | `schueler/`, `lehrer/` | fertige Lehrgänge, **automatisch erzeugt**, nicht von Hand ändern |
 | `lokal/` | Inhalte mit Lösungen; liegt nur bei der Lehrkraft und wird nicht veröffentlicht |
 | `tools/bauen.js` | baut beide Lehrgänge; Lösungen stehen danach nur als Hash in den Dateien |
+| `tools/sprechtexte.js` | leitet aus jedem Kartenschritt den Sprechsatz ab (iPad-Ansicht) |
+| `tools/ton_einbauen.py` | übernimmt die auf dem PC erzeugten Sätze (Stimme Katja) nach `<kurs>/assets/ton` |
 | `tools/pruefen.py` | prüft Pfade und Verweise |
 | `tools/testen.py` | öffnet jede Karte in allen drei Ansichten und löst jede Aufgabe (braucht `lokal/` und Playwright) |
 

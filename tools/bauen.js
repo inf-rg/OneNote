@@ -18,14 +18,17 @@ function block(b, id){
 const PRUEF = [], V = fs.readFileSync(W + '/VERSION', 'utf8').trim();
 for (const kurs of ['schueler', 'lehrer']){
   const K = require(W + '/lokal/' + kurs + '.js'), Z = path.join(W, kurs); PRUEF.length = 0;
-  fs.rmSync(Z, { recursive:true, force:true }); fs.mkdirSync(Z + '/assets', { recursive:true });
+  /* Tondateien bleiben erhalten; geänderte Sprechsätze werden gemeldet */
+  fs.mkdirSync(Z + '/assets', { recursive:true });
+  const TON = fs.existsSync(Z + '/assets/ton') ? fs.readdirSync(Z + '/assets/ton').filter(f => f.endsWith('.mp3')).map(f => f.slice(0, -4)) : [];
+  if (TON.length && fs.existsSync(W + '/lokal/ton_stand.json')){ const S = JSON.parse(fs.readFileSync(W + '/lokal/ton_stand.json')), N = JSON.parse(fs.readFileSync(W + '/lokal/lines_onenote.json')); for (const x of N) if (x.kurs === kurs && S[x.id] !== x.text) console.warn('  Ton veraltet oder fehlt: ' + x.id + ' ' + x.text); }
   for (const f of ['hash.js','basis.js','notizbuch.js','bloecke.js','app.js','karte.css']) fs.copyFileSync(Q + '/' + f, Z + '/assets/' + f);
   fs.cpSync(Q + '/fonts', Z + '/assets/fonts', { recursive:true });
   const M = K.MODULE.map(m => {
     if (m.schritte.length !== 3 || m.test.length !== 5 || (K.KURS.didaktik && !m.didaktik)) throw new Error('Modul ' + m.n + ' unvollständig');
     return { ...m, schritte:m.schritte.map((s, i) => ({ ...s, b:s.b.map((b, j) => block(b, 'm' + m.n + 's' + (i + 1) + 'b' + (j + 1))) })), test:m.test.map((t, i) => block({ t:'wahl', q:t[0], o:t[1] }, 'm' + m.n + 't' + (i + 1))) };
   });
-  fs.writeFileSync(Z + '/assets/daten.js', '/* Automatisch erzeugt von tools/bauen.js – nicht von Hand ändern. Lösungen stehen nur als Hash hier.\n   Lizenz: CC BY-NC-SA 4.0, Carsten Reinhardt, Rhein-Gymnasium Köln. */\nvar KURS = ' + JSON.stringify(K.KURS) + ';\nvar DATEN = {\nSTUFEN:' + JSON.stringify(K.STUFEN) + ',\nMODULE:[\n' + M.map(m => JSON.stringify(m)).join(',\n') + '\n]};\n');
+  fs.writeFileSync(Z + '/assets/daten.js', '/* Automatisch erzeugt von tools/bauen.js – nicht von Hand ändern. Lösungen stehen nur als Hash hier.\n   Lizenz: CC BY-NC-SA 4.0, Carsten Reinhardt, Rhein-Gymnasium Köln. */\nvar KURS = ' + JSON.stringify(K.KURS) + ';\nvar DATEN = {\nSTUFEN:' + JSON.stringify(K.STUFEN) + ',\nMODULE:[\n' + M.map(m => JSON.stringify(m)).join(',\n') + '\n],\nTON:' + JSON.stringify(TON) + ',\nV:' + JSON.stringify(V) + '\n};\n');
   fs.writeFileSync(Z + '/index.html', fs.readFileSync(Q + '/index.html', 'utf8').replace(/%TITEL%/g, K.KURS.titel).replace(/%FARBE%/g, K.KURS.farbe).replace(/%V%/g, V));
   fs.writeFileSync(W + '/lokal/antippen_' + kurs + '.json', JSON.stringify(PRUEF.map(p => [p[0], p[1].s.map(x => [].concat(x[1])[0])])));
   console.log(kurs + ': ' + M.length + ' Module, ' + M.reduce((s, m) => s + m.karten.length, 0) + ' Karten, ' + M.reduce((s, m) => s + m.karten.reduce((a, k) => a + k.s.length, 0), 0) + ' Schritte, ' + M.reduce((s, m) => s + m.schritte.reduce((a, x) => a + x.b.length, 0), 0) + ' Aufgaben, ' + M.length * 5 + ' Testfragen');

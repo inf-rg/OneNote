@@ -2,7 +2,7 @@
    Lizenz: CC BY-NC-SA 4.0, Carsten Reinhardt, Rhein-Gymnasium Köln. */
 (function(){
   'use strict';
-  var h = B.h, $ = B.$, $all = B.$all, esc = B.esc, M = DATEN.MODULE, L = B.laden(), n = 0, s = 0, tippStufe = {}, karteNr = 0, bildNr = 0, film = null;
+  var h = B.h, $ = B.$, $all = B.$all, esc = B.esc, M = DATEN.MODULE, L = B.laden(), n = 0, s = 0, tippStufe = {}, karteNr = 0, bildNr = 0, film = null, ton = null;
   var main = $('#main'), bar = $('#bar'), burger = $('#burger'), menu = $('#menu');
   var DID = !!KURS.didaktik, NAMEN = ['Start','Erklärkarten'].concat(DID ? ['Didaktik'] : [], ['','','',KURS.praxis,'Selbsttest','Abschluss']), A0 = DID ? 3 : 2, PX = A0 + 3, TE = A0 + 4, EN = A0 + 5;
   function mod(k){ return M[k - 1]; }
@@ -70,17 +70,27 @@
   function karten(sc, m){
     if (karteNr >= m.karten.length) karteNr = 0;
     (function mal(){
-      clearInterval(film); sc.innerHTML = ''; var k = m.karten[karteNr], ko = h('div', { 'class':'ek-kopf' }), ch = h('div', { 'class':'chips' });
+      tonStopp(); sc.innerHTML = ''; var k = m.karten[karteNr], ko = h('div', { 'class':'ek-kopf' }), ch = h('div', { 'class':'chips' });
       m.karten.forEach(function(x, i){ var c = h('button', { 'class':'chip' + (i === karteNr ? ' on' : ''), 'aria-pressed':i === karteNr }, (i + 1) + '. ' + esc(x.titel)); c.onclick = function(){ karteNr = i; bildNr = 0; mal(); }; ch.appendChild(c); });
       ko.appendChild(ch); ko.appendChild(schalter(mal)); sc.appendChild(ko); bebildert(sc, k);
     })();
   }
+  /* Ton: Dateien assets/ton/m<Modul>k<Karte>s<Schritt>.mp3, aufgelistet in DATEN.TON. Weicht der Text in der Ansicht vom iPad ab, bleibt der Schritt stumm. */
+  function tonStopp(){ clearTimeout(film); film = null; if (ton){ ton.onended = ton.onerror = null; ton.pause(); } }
+  function tonDatei(k, i){ var id = 'm' + n + 'k' + (karteNr + 1) + 's' + (i + 1), x = k.s[i][0]; return (DATEN.TON || []).indexOf(id) >= 0 && (typeof x === 'string' || L.fassung === 'ipad') ? 'assets/ton/' + id + '.mp3?v=' + DATEN.V : ''; }
   function bebildert(sc, k){
     var art = h('article', { 'class':'ek eb' }), li = h('div', {}, '<h2>' + esc(k.titel) + '</h2>'), re = h('div', { 'class':'eb-b' }), liste = h('div', { 'class':'eb-s' }), N = k.s.length; li.appendChild(liste); if (bildNr >= N) bildNr = 0;
     k.s.forEach(function(x, i){ var b = h('button', { type:'button' }, '<i>' + (i + 1) + '</i><span>' + je(x[0]) + '</span>'); b.onclick = function(){ stopp(); bildNr = i; zeig(); }; liste.appendChild(b); });
     var fb = h('button', { 'class':'btn or', type:'button' }, '▶ Ablauf abspielen'); li.appendChild(fb); if (k.merk && N <= 4) li.appendChild(h('div', { 'class':'merk', style:'margin-top:14px' }, '<b>Merke:</b> ' + je(k.merk)));
-    function stopp(){ clearInterval(film); film = null; fb.textContent = '▶ Ablauf abspielen'; }
-    fb.onclick = function(){ if (film){ stopp(); return; } bildNr = 0; zeig(); fb.textContent = '❚❚ Anhalten'; film = setInterval(function(){ if (!document.contains(art)){ clearInterval(film); return; } if (bildNr >= N - 1){ stopp(); return; } bildNr++; zeig(); }, 3200); };
+    if ((DATEN.TON || []).length){ var tb = h('button', { 'class':'btn ghost', type:'button', style:'margin-left:8px' }); var tm = function(){ tb.textContent = L.stumm ? '🔇' : '🔊'; tb.setAttribute('aria-label', L.stumm ? 'Ton einschalten' : 'Ton ausschalten'); tb.setAttribute('aria-pressed', !L.stumm); }; tm(); tb.onclick = function(){ L.stumm = L.stumm ? 0 : 1; B.speichern(); tm(); if (ton) ton.muted = !!L.stumm; }; fb.after(tb); }
+    function stopp(){ tonStopp(); fb.textContent = '▶ Ablauf abspielen'; }
+    function spiele(){
+      if (!document.contains(art)){ tonStopp(); return; } var d = tonDatei(k, bildNr), da = false;
+      var weiter = function(pause){ if (da) return; da = true; if (ton) ton.onended = ton.onerror = null; film = setTimeout(function(){ if (bildNr >= N - 1){ stopp(); return; } bildNr++; zeig(); spiele(); }, pause); };
+      film = 1; if (!d){ weiter(3200); return; }
+      if (!ton) ton = new Audio(); ton.muted = !!L.stumm; ton.onended = function(){ weiter(700); }; ton.onerror = function(){ weiter(3200); }; ton.src = d; var v = ton.play(); if (v && v.catch) v.catch(function(e){ if (e.name !== 'AbortError') weiter(3200); });
+    }
+    fb.onclick = function(){ if (film){ stopp(); return; } bildNr = 0; zeig(); fb.textContent = '❚❚ Anhalten'; spiele(); };
     function zeig(){
       var z = k.z || {}; k.s.forEach(function(x, i){ if (i <= bildNr) z = NB.verbinde(z, x[1]); });
       $all('button', liste).forEach(function(b, i){ b.classList.toggle('on', i === bildNr); b.setAttribute('aria-pressed', i === bildNr); });
@@ -92,7 +102,7 @@
     zeig(); art.appendChild(li); art.appendChild(re); sc.appendChild(art);
   }
   function zeige(){
-    var t = /^#m(\d+)-(\d)$/.exec(location.hash); n = t && mod(+t[1]) ? +t[1] : 0; s = t ? Math.min(EN, +t[2]) : 0; clearInterval(film); zu(); main.innerHTML = ''; $all('.ov').forEach(function(x){ x.remove(); }); kopf(); fuss();
+    var t = /^#m(\d+)-(\d)$/.exec(location.hash); n = t && mod(+t[1]) ? +t[1] : 0; s = t ? Math.min(EN, +t[2]) : 0; tonStopp(); zu(); main.innerHTML = ''; $all('.ov').forEach(function(x){ x.remove(); }); kopf(); fuss();
     if (!n){ start(); return; }
     var m = mod(n), sc = h('div', { 'class':'scroll' }); main.appendChild(sc);
     function neu(){ kopf(); }
