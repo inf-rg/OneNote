@@ -31,6 +31,7 @@ Adressen wie `#m3-1` führen direkt zu Modul 3, Schritt 1.
 | `tools/bauen.js` | baut beide Lehrgänge; Lösungen stehen danach nur als Hash in den Dateien |
 | `tools/sprechtexte.js` | leitet aus jedem Kartenschritt den Sprechsatz ab (iPad-Ansicht) |
 | `tools/ton_einbauen.py` | übernimmt die auf dem PC erzeugten Sätze (Stimme Katja) nach `<kurs>/assets/ton` |
+| `tools/einzeldatei.py` | packt jeden Lehrgang samt Ton in eine HTML-Datei |
 | `tools/pruefen.py` | prüft Pfade und Verweise |
 | `tools/testen.py` | öffnet jede Karte in allen drei Ansichten und löst jede Aufgabe (braucht `lokal/` und Playwright) |
 
@@ -41,6 +42,10 @@ python3 tools/testen.py
 ```
 
 Nach Änderungen die Zahl in `VERSION` erhöhen, damit Browser die neuen Dateien laden.
+
+## Ton
+
+Jeder Schritt der Erklärkarten ist vertont (iPad-Ansicht, 244 Sätze, Stimme de-DE-KatjaNeural). In den Ansichten Online und Windows bleiben Schritte mit abweichendem Text stumm.
 
 ## Noch offen
 

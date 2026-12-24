@@ -77,7 +77,7 @@
   }
   /* Ton: Dateien assets/ton/m<Modul>k<Karte>s<Schritt>.mp3, aufgelistet in DATEN.TON. Weicht der Text in der Ansicht vom iPad ab, bleibt der Schritt stumm. */
   function tonStopp(){ clearTimeout(film); film = null; if (ton){ ton.onended = ton.onerror = null; ton.pause(); } }
-  function tonDatei(k, i){ var id = 'm' + n + 'k' + (karteNr + 1) + 's' + (i + 1), x = k.s[i][0]; return (DATEN.TON || []).indexOf(id) >= 0 && (typeof x === 'string' || L.fassung === 'ipad') ? 'assets/ton/' + id + '.mp3?v=' + DATEN.V : ''; }
+  function tonDatei(k, i){ var id = 'm' + n + 'k' + (karteNr + 1) + 's' + (i + 1), x = k.s[i][0]; return (DATEN.TON || []).indexOf(id) >= 0 && (typeof x === 'string' || L.fassung === 'ipad') ? (DATEN.TONDATEN || {})[id] || 'assets/ton/' + id + '.mp3?v=' + DATEN.V : ''; }
   function bebildert(sc, k){
     var art = h('article', { 'class':'ek eb' }), li = h('div', {}, '<h2>' + esc(k.titel) + '</h2>'), re = h('div', { 'class':'eb-b' }), liste = h('div', { 'class':'eb-s' }), N = k.s.length; li.appendChild(liste); if (bildNr >= N) bildNr = 0;
     k.s.forEach(function(x, i){ var b = h('button', { type:'button' }, '<i>' + (i + 1) + '</i><span>' + je(x[0]) + '</span>'); b.onclick = function(){ stopp(); bildNr = i; zeig(); }; liste.appendChild(b); });
