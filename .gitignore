@@ -1,0 +1,11 @@
+Thumbs.db
+desktop.ini
+.DS_Store
+~$*
+*.zip
+*.tmp
+lernstand-*.json
+
+# Inhalte mit Lösungen nur lokal bei der Lehrkraft
+lokal/
+**/Loesungen*
