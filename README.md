@@ -1,6 +1,6 @@
 # OneNote-Lehrgänge – Rhein-Gymnasium Köln
 
-Zwei vollständig getrennte, interaktive Lehrgänge zum OneNote-Kursnotizbuch. Sie laufen im Browser, sind für das iPad gebaut und brauchen keine Installation. Aufbau und Gestaltung folgen dem [Excel-Lehrgang](https://github.com/inf-rg/Excel).
+Zwei vollständig getrennte, interaktive Lehrgänge zum OneNote-Kursnotizbuch. Sie laufen im Browser, sind für das iPad gebaut und brauchen keine Installation. Aufbau und Gestaltung folgen dem [Excel-Lehrgang](https://github.com/inf-rg/excel).
 
 | Lehrgang | Ordner | Umfang |
 |---|---|---|

@@ -1,5 +1,5 @@
 /* Aufgabentypen: Auswahl, Zuordnen, Freitext, Antippen, Einsortieren, Verteilen.
-   Auswahl, Zuordnen und Freitext nach inf-rg/Excel. Lizenz: CC BY-NC-SA 4.0, Carsten Reinhardt, Rhein-Gymnasium Köln. */
+   Auswahl, Zuordnen und Freitext nach inf-rg/excel. Lizenz: CC BY-NC-SA 4.0, Carsten Reinhardt, Rhein-Gymnasium Köln. */
 var BLOCK = (function(){
   'use strict';
   var h = B.h, $ = B.$, $all = B.$all, esc = B.esc;
